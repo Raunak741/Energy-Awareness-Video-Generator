@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Production Workflow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- IMPORTANT: Load the config file -->
+    <script src="config.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #09f;
+            animation: spin 1s ease infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 flex items-center justify-center min-h-screen">
+
+    <div class="w-full max-w-3xl bg-white rounded-lg shadow-xl p-8 m-4">
+        
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">AI Video Production Workflow</h1>
+            <p class="text-gray-600 mt-2">A step-by-step guide to creating your video with AI.</p>
+        </div>
+
+        <!-- Step 1: Script Generation -->
+        <div class="border border-gray-200 rounded-lg p-6 mb-6">
+            <h2 class="text-2xl font-bold text-blue-600 mb-4">Step 1: Generate Your Script</h2>
+            <div class="mb-4">
+                <label for="topic" class="block text-sm font-medium text-gray-700 mb-2">Video Topic:</label>
+                <input type="text" id="topic" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="e.g., Five simple ways to reduce your home's electricity bill">
+            </div>
+            <div class="text-center">
+                <button id="generateBtn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300 ease-in-out transform hover:scale-105">
+                    Generate Script
+                </button>
+            </div>
+            <div id="loader" class="hidden flex justify-center items-center my-6">
+                <div class="spinner"></div>
+                <p class="ml-4 text-gray-600">Generating your script, please wait...</p>
+            </div>
+            <div id="output" class="mt-6 p-6 bg-gray-50 rounded-lg border border-gray-200 hidden">
+                 <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">Generated Script:</h3>
+                    <button id="copyBtn" class="bg-gray-200 text-gray-700 font-semibold py-1 px-3 rounded-lg hover:bg-gray-300 transition duration-200">Copy</button>
+                </div>
+                <div id="scriptOutput" class="text-gray-700 whitespace-pre-wrap leading-relaxed max-h-60 overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <!-- Step 2: Generate Voice-over -->
+        <div id="step2" class="border border-gray-200 rounded-lg p-6 mb-6 opacity-50 pointer-events-none">
+            <h2 class="text-2xl font-bold text-gray-500 mb-4">Step 2: Create AI Voice-over</h2>
+            <p class="text-gray-600 mb-4">Your API keys are loaded from `config.js`. Click below to generate audio.</p>
+            <button id="generateAudioBtn" class="bg-green-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-green-700 transition duration-300">
+                Generate Voice-over
+            </button>
+            <div id="audioLoader" class="hidden flex justify-center items-center my-6">
+                <div class="spinner"></div>
+                <p class="ml-4 text-gray-600">Generating audio, this may take a moment...</p>
+            </div>
+            <div id="audioOutput" class="hidden mt-6">
+                <h3 class="text-lg font-semibold mb-2">Your Audio is Ready:</h3>
+                <audio controls class="w-full" id="audioPlayer"></audio>
+                <a id="downloadAudioLink" class="text-blue-600 hover:underline mt-2 inline-block">Download MP3</a>
+            </div>
+        </div>
+
+        <!-- Step 3: Create AI Video -->
+        <div id="step3" class="border border-gray-200 rounded-lg p-6 mb-6 opacity-50 pointer-events-none">
+            <h2 class="text-2xl font-bold text-gray-500 mb-4">Step 3: Create AI Video</h2>
+            <p class="text-gray-600 mb-4">Use the same script on InVideo's "Text-to-Video" feature. It will find clips for you. Download the result as an MP4 file.</p>
+            <a href="https://invideo.io/" target="_blank" class="bg-purple-500 text-white font-bold py-2 px-6 rounded-lg inline-block hover:bg-purple-600 transition duration-300">
+                Go to InVideo.io
+            </a>
+        </div>
+        
+        <!-- Step 4: Final Assembly -->
+        <div id="step4" class="border border-gray-200 rounded-lg p-6 opacity-50 pointer-events-none">
+            <h2 class="text-2xl font-bold text-gray-500 mb-4">Step 4: Combine Audio & Video</h2>
+            <p class="text-gray-600 mb-4">Use a free video editor to combine your MP3 audio and MP4 video into one final file. DaVinci Resolve is a great professional, free option.</p>
+            <a href="https://www.blackmagicdesign.com/products/davinciresolve" target="_blank" class="bg-gray-700 text-white font-bold py-2 px-6 rounded-lg inline-block hover:bg-gray-800 transition duration-300">
+                Get DaVinci Resolve
+            </a>
+        </div>
+
+        <textarea id="copy-helper" style="opacity: 0; position: absolute; pointer-events: none;"></textarea>
+    </div>
+
+    <script>
+        // --- DOM ELEMENTS ---
+        const generateBtn = document.getElementById('generateBtn');
+        const topicInput = document.getElementById('topic');
+        const outputDiv = document.getElementById('output');
+        const scriptOutput = document.getElementById('scriptOutput');
+        const loader = document.getElementById('loader');
+        const copyBtn = document.getElementById('copyBtn');
+        const copyHelper = document.getElementById('copy-helper');
+        
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+        const step4 = document.getElementById('step4');
+
+        const generateAudioBtn = document.getElementById('generateAudioBtn');
+        const audioLoader = document.getElementById('audioLoader');
+        const audioOutput = document.getElementById('audioOutput');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const downloadAudioLink = document.getElementById('downloadAudioLink');
+        
+        // --- EVENT LISTENERS ---
+        generateBtn.addEventListener('click', handleScriptGeneration);
+        copyBtn.addEventListener('click', handleCopy);
+        generateAudioBtn.addEventListener('click', handleAudioGeneration);
+
+        // --- HANDLER FUNCTIONS ---
+        async function handleScriptGeneration() {
+            const topic = topicInput.value.trim();
+            if (!topic) {
+                alert("Please enter a topic.");
+                return;
+            }
+
+            setLoadingState(loader, generateBtn, 'Generating...', true);
+            outputDiv.classList.add('hidden');
+
+            const prompt = `Create a script for a 5-minute educational video about "${topic}". The script should be engaging and easy for a general audience. Structure it with an Intro, Main Content (3-5 points), and an Outro with a call to action. Output only the formatted script text.`;
+
+            try {
+                const resultText = await callGeminiAPI(prompt);
+                scriptOutput.textContent = resultText;
+                outputDiv.classList.remove('hidden');
+                activateStep(step2, 'text-green-600');
+            } catch (error) {
+                handleError(error, scriptOutput, outputDiv, "script");
+            } finally {
+                setLoadingState(loader, generateBtn, 'Generate Script', false);
+            }
+        }
+
+        async function handleAudioGeneration() {
+            // Get the API key from the config.js file
+            const murfApiKey = API_KEYS.MURF_API_KEY;
+            
+            // --- FIX ---
+            // Clean the script text to remove markdown and extra whitespace before sending.
+            const scriptText = scriptOutput.textContent
+                .replace(/\*\*/g, '') // Remove asterisks for bold
+                .replace(/##/g, '')   // Remove hashes for headings
+                .replace(/(\r\n|\n|\r)/gm, " ") // Replace newlines with spaces
+                .trim();
+
+            if (!murfApiKey || murfApiKey.includes("YOUR_MURF_API_KEY")) {
+                alert("Please add your Murf.AI API key to the config.js file.");
+                return;
+            }
+
+            setLoadingState(audioLoader, generateAudioBtn, 'Generating...', true);
+            audioOutput.classList.add('hidden');
+
+            try {
+                // This is a placeholder for the actual Murf.AI API call structure.
+                // You would need to consult the Murf.AI API documentation for the exact endpoint and payload.
+                const response = await fetch('https://api.murf.ai/v1/speech/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${murfApiKey}`
+                    },
+                    body: JSON.stringify({
+                        text: scriptText,
+                        voice: 'en-US-linda', // This is an example voice ID
+                        format: 'mp3'
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || `Murf API Error: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.audioUrl) {
+                    audioPlayer.src = result.audioUrl;
+                    downloadAudioLink.href = result.audioUrl;
+                    downloadAudioLink.download = 'generated_voiceover.mp3';
+                    audioOutput.classList.remove('hidden');
+                    activateStep(step3, 'text-purple-600');
+                    activateStep(step4, 'text-gray-800');
+                } else {
+                    throw new Error("Audio URL not found in Murf API response.");
+                }
+
+            } catch (error) {
+                alert(`Audio Generation Failed: ${error.message}`);
+                console.error("Error generating audio:", error);
+            } finally {
+                setLoadingState(audioLoader, generateAudioBtn, 'Generate Voice-over', false);
+            }
+        }
+
+        function handleCopy() {
+            copyHelper.value = scriptOutput.textContent;
+            copyHelper.select();
+            document.execCommand('copy');
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 2000);
+        }
+
+        // --- UTILITY FUNCTIONS ---
+        function setLoadingState(loaderElement, buttonElement, buttonText, isLoading) {
+            loaderElement.classList.toggle('hidden', !isLoading);
+            buttonElement.disabled = isLoading;
+            buttonElement.textContent = buttonText;
+        }
+
+        function handleError(error, outputElement, outputContainer, type) {
+            console.error(`Error generating ${type}:`, error);
+            outputElement.textContent = `Sorry, an error occurred while generating the ${type}. Please check the console for details.`;
+            outputContainer.classList.remove('hidden');
+        }
+        
+        function activateStep(stepElement, colorClass) {
+            stepElement.classList.remove('opacity-50', 'pointer-events-none');
+            const h2 = stepElement.querySelector('h2');
+            h2.classList.remove('text-gray-500');
+            h2.classList.add(colorClass);
+        }
+        
+        async function callGeminiAPI(prompt) {
+            // Get the API key from the config.js file
+            const apiKey = API_KEYS.GEMINI_API_KEY;
+
+            if (!apiKey || apiKey.includes("YOUR_GEMINI_API_KEY")) {
+                alert("Please add your Gemini API key to the config.js file.");
+                throw new Error("Gemini API Key not found in config.js");
+            }
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            const payload = { contents: [{ role: "user", parts: [{ text: prompt }] }] };
+
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error(`API call failed with status: ${response.status}`);
+            const result = await response.json();
+            
+            if (result.candidates?.[0]?.content?.parts?.[0]?.text) {
+                return result.candidates[0].content.parts[0].text;
+            } else {
+                throw new Error("Could not extract text from the API response.");
+            }
+        }
+    </script>
+</body>
+</html>

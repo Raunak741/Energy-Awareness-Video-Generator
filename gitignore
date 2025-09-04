@@ -1,0 +1,5 @@
+# .gitignore
+# This file tells Git which files to ignore.
+# We are telling it to ignore our secret keys file.
+
+config.js
